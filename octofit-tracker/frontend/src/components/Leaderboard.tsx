@@ -1,17 +1,31 @@
 import React, { useEffect, useState } from 'react';
-import { fetchList } from '../lib/api';
+import { apiUrl } from '../lib/api';
+
+function normalizeList(json: any) {
+  if (Array.isArray(json)) return json;
+  const keys = ['data', 'items', 'results', 'docs', 'leaderboard'];
+  for (const k of keys) if (Array.isArray(json?.[k])) return json[k];
+  for (const v of Object.values(json || {})) if (Array.isArray(v)) return v as any[];
+  return [];
+}
 
 export default function Leaderboard() {
   const [rows, setRows] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchList('leaderboard').then(setRows).catch(() => setRows([]));
+    const url = apiUrl('leaderboard');
+    fetch(url)
+      .then(res => res.json())
+      .then(json => setRows(normalizeList(json)))
+      .catch(() => setRows([]))
+      .finally(() => setLoading(false));
   }, []);
 
   return (
     <div>
       <h2>Leaderboard</h2>
-      {rows.length === 0 ? <div>No leaderboard entries</div> : (
+      {loading ? <div>Loading…</div> : rows.length === 0 ? <div>No leaderboard entries</div> : (
         <ol>
           {rows.map(r => (
             <li key={r._id || r.id}>{r.user?.name || r.user}: {r.score}</li>
