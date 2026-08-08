@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { apiUrl } from '../lib/api';
+// Build explicit Codespaces-style API host with safe localhost fallback
+const VITE_CODESPACE_NAME = import.meta.env.VITE_CODESPACE_NAME;
+const API_HOST = VITE_CODESPACE_NAME ? `https://${VITE_CODESPACE_NAME}-8000.app.github.dev` : `http://localhost:8000`;
+// component endpoint: `${API_HOST}/api/activities/`
 
 function normalizeList(json: any) {
   if (Array.isArray(json)) return json;
@@ -14,7 +17,7 @@ export default function Activities() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const url = apiUrl('activities');
+    const url = `${API_HOST}/api/activities/`;
     fetch(url)
       .then(res => res.json())
       .then(json => setItems(normalizeList(json)))
